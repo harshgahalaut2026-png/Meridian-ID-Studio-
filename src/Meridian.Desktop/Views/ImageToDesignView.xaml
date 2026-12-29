@@ -1,0 +1,172 @@
+<UserControl x:Class="Meridian.Desktop.Views.ImageToDesignView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:Meridian.Desktop.Views.Controls"
+             AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver">
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="360" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Image to editable design" Style="{StaticResource SectionTitle}" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Import image..." Command="{Binding ImportCommand}" Margin="0,0,8,0" />
+                            <Button Content="Rotate 90" Command="{Binding RotateCommand}" Style="{StaticResource SecondaryButton}" IsEnabled="{Binding HasImage}" />
+                        </StackPanel>
+                        <TextBlock Text="You can also drop a PNG, JPEG, BMP or TIFF file onto this page. The file itself is never changed." Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        <TextBlock Text="{Binding ImageInfo}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0" />
+
+                        <TextBlock Text="Image resolution (dpi)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding DpiText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Sets the physical card size: pixels / dpi. Unknown resolution is assumed to be 300 dpi." />
+
+                        <TextBlock Text="Processing mode" Style="{StaticResource FieldLabel}" />
+                        <ComboBox ItemsSource="{Binding ModeChoices}" SelectedItem="{Binding SelectedMode}" DisplayMemberPath="Label" />
+                        <TextBlock Text="{Binding OfflineStatus}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <Button Content="Scan image" Command="{Binding ScanCommand}" Margin="0,0,8,0" />
+                            <Button Content="Retry" Command="{Binding RetryCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" />
+                            <Button Content="Cancel" Command="{Binding CancelCommand}" Style="{StaticResource SecondaryButton}" />
+                        </StackPanel>
+                        <ProgressBar Minimum="0" Maximum="1" Value="{Binding ProgressValue}" Height="6" Margin="0,12,0,0"
+                                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                        <TextBlock Text="{Binding ProgressText}" Style="{StaticResource Muted}" Margin="0,4,0,0" />
+                        <ctl:StatusStrip />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Cloud provider (optional)" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="{Binding PrivacyNote}" Style="{StaticResource Muted}" TextWrapping="Wrap" />
+                        <TextBlock Text="Endpoint (full chat-completions URL)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding CloudEndpoint, UpdateSourceTrigger=PropertyChanged}" ToolTip="An OpenAI-compatible endpoint that accepts images, for example https://host/v1/chat/completions" />
+                        <TextBlock Text="Model" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding CloudModel, UpdateSourceTrigger=PropertyChanged}" />
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Timeout (s)" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding TimeoutText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Retries" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding RetriesText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Max side (px)" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding MaxSideText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Max upload (KB)" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding MaxUploadText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+                        <Button Content="Save provider settings" Command="{Binding SaveProviderCommand}" HorizontalAlignment="Left" Margin="0,12,0,0" Style="{StaticResource SecondaryButton}" />
+
+                        <TextBlock Text="API key (kept encrypted for this Windows account)" Style="{StaticResource FieldLabel}" />
+                        <PasswordBox x:Name="KeyBox" />
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Content="Store key" Click="OnStoreKey" Margin="0,0,8,0" Style="{StaticResource SecondaryButton}" />
+                            <Button Content="Remove stored key" Foreground="{DynamicResource DangerBrush}" Command="{Binding ClearKeyCommand}" Style="{StaticResource SecondaryButton}" IsEnabled="{Binding HasStoredKey}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding ProviderStatus}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Column="1" Margin="20,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="2*" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="3*" />
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                        <TextBlock Text="Original and reconstruction" Style="{StaticResource SectionTitle}" Margin="0,0,20,0" />
+                        <CheckBox Content="Overlay original" IsChecked="{Binding ShowOverlay}" VerticalAlignment="Center" />
+                        <Slider Minimum="0.1" Maximum="1" Value="{Binding OverlayOpacity}" Width="120" Margin="12,0,0,0" VerticalAlignment="Center"
+                                IsEnabled="{Binding ShowOverlay}" />
+                    </StackPanel>
+                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding QualityText}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Image Source="{Binding OriginalPreview}" Stretch="Uniform" />
+                        <Grid Grid.Column="2">
+                            <Image Source="{Binding ReconstructionPreview}" Stretch="Uniform" />
+                            <Image Source="{Binding OriginalPreview}" Stretch="Uniform" Opacity="{Binding OverlayOpacity}"
+                                   Visibility="{Binding ShowOverlay, Converter={StaticResource BoolToVis}}" IsHitTestVisible="False" />
+                        </Grid>
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Row="2" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*" /><ColumnDefinition Width="16" /><ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Detected elements" Style="{StaticResource SectionTitle}" />
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                            <StackPanel Visibility="{Binding SelectedRow.IsText, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                                <TextBlock Text="Correct the recognised text" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding SelectedRow.Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="48" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button Content="Update preview" Command="{Binding UpdatePreviewCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" />
+                                <Button Content="Accept reconstruction" Command="{Binding AcceptCommand}" IsEnabled="{Binding HasResult}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column">
+                            <DataGrid.Columns>
+                                <DataGridCheckBoxColumn Header="Use" Binding="{Binding Include, UpdateSourceTrigger=PropertyChanged}" />
+                                <DataGridTextColumn Header="Type" Binding="{Binding Kind}" IsReadOnly="True" />
+                                <DataGridTextColumn Header="Content / note" Binding="{Binding Detail}" IsReadOnly="True" Width="*" />
+                                <DataGridTextColumn Header="Score" Binding="{Binding Confidence}" IsReadOnly="True" />
+                                <DataGridTextColumn Header="" Binding="{Binding Review}" IsReadOnly="True" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+
+                    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="Report" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{Binding ReportText}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding ModeUsedText}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <TextBlock Text="Needs your attention" Style="{StaticResource FieldLabel}" />
+                            <ItemsControl ItemsSource="{Binding Corrections}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" /></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="Warnings" Style="{StaticResource FieldLabel}" />
+                            <ItemsControl ItemsSource="{Binding Warnings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" /></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

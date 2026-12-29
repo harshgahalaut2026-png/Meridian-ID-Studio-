@@ -1,0 +1,18 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:Meridian.Desktop.ViewModels"
+                    xmlns:views="clr-namespace:Meridian.Desktop.Views">
+    <!-- ViewModel -> View mapping used by the navigation host (ContentControl). -->
+    <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:DesignerViewModel}"><views:DesignerView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:DataViewModel}"><views:DataView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CardholdersViewModel}"><views:CardholdersView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CardDataViewModel}"><views:CardDataView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:BulkGenerationViewModel}"><views:BulkGenerationView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:BarcodeViewModel}"><views:BarcodeView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ImageViewModel}"><views:ImageView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ImageToDesignViewModel}"><views:ImageToDesignView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:WebServicesViewModel}"><views:WebServicesView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:AboutViewModel}"><views:AboutView /></DataTemplate>
+</ResourceDictionary>

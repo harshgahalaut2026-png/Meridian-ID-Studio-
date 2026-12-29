@@ -1,0 +1,12 @@
+<UserControl x:Class="Meridian.Desktop.Views.Controls.StatusStrip"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Margin="0,12,0,0">
+        <ProgressBar IsIndeterminate="True" Height="3" Margin="0,0,0,8"
+                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+        <Border Background="{DynamicResource DangerSoftBrush}" CornerRadius="8" Padding="12,9" Margin="0,0,0,6"
+                Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+        </Border>
+        <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Muted}" TextWrapping="Wrap" />
+    </StackPanel>
+</UserControl>

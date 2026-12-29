@@ -1,0 +1,143 @@
+<Window x:Class="Meridian.Desktop.Views.PrintWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="clr-namespace:Meridian.Desktop.Views.Controls"
+        Title="Print cards" Width="1100" Height="760" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterOwner" Style="{StaticResource AppWindow}">
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="340" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,16,0">
+            <StackPanel>
+                <TextBlock Text="Print setup" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="{Binding RecordCountText}" Style="{StaticResource Muted}" TextWrapping="Wrap" />
+
+                <TextBlock Text="Printer" Style="{StaticResource SectionTitle}" Margin="0,12,0,0" />
+                <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding SelectedPrinter}" />
+                <TextBlock Text="{Binding PrinterNote}" Style="{StaticResource Muted}" TextWrapping="Wrap" />
+
+                <TextBlock Text="Cards" Style="{StaticResource SectionTitle}" Margin="0,12,0,0" />
+                <StackPanel Visibility="{Binding UsesData, Converter={StaticResource BoolToVis}}">
+                    <CheckBox Content="Only a range of records" IsChecked="{Binding RangeOnly}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0" IsEnabled="{Binding RangeOnly}">
+                        <TextBox Text="{Binding RangeFrom, UpdateSourceTrigger=PropertyChanged}" Width="80" ToolTip="First record number" />
+                        <TextBlock Text=" to " VerticalAlignment="Center" />
+                        <TextBox Text="{Binding RangeTo, UpdateSourceTrigger=PropertyChanged}" Width="80" ToolTip="Last record number" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Number of cards (empty = fill one sheet)">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource FieldLabel}">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding UsesData}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBox Text="{Binding DesignCopiesText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding UsesDataInverse}" />
+                </StackPanel>
+
+                <TextBlock Text="Paper" Style="{StaticResource SectionTitle}" Margin="0,12,0,0" />
+                <ComboBox ItemsSource="{Binding PaperChoices}" SelectedItem="{Binding SelectedPaper}" />
+                <StackPanel Orientation="Horizontal" Visibility="{Binding IsCustomPaper, Converter={StaticResource BoolToVis}}" Margin="0,6,0,0">
+                    <TextBox Text="{Binding CustomWidthText, UpdateSourceTrigger=PropertyChanged}" Width="70" ToolTip="Width in mm" />
+                    <TextBlock Text=" x " VerticalAlignment="Center" />
+                    <TextBox Text="{Binding CustomHeightText, UpdateSourceTrigger=PropertyChanged}" Width="70" ToolTip="Height in mm" />
+                    <TextBlock Text=" mm" VerticalAlignment="Center" />
+                </StackPanel>
+                <CheckBox Content="Landscape" IsChecked="{Binding Landscape}" Margin="0,8,0,0" />
+
+                <TextBlock Text="Margins and spacing (mm)" Style="{StaticResource SectionTitle}" Margin="0,12,0,0" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,6,0">
+                        <TextBlock Text="Left" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding MarginLeftText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Top" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding MarginTopText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Space between columns" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding SpacingXText, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                        <TextBlock Text="Right" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding MarginRightText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Bottom" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding MarginBottomText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Space between rows" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding SpacingYText, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Arrangement and size" Style="{StaticResource SectionTitle}" Margin="0,12,0,0" />
+                <CheckBox Content="Fit as many cards per sheet as possible" IsChecked="{Binding AutoArrange}" />
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0" IsEnabled="{Binding AutoArrangeInverse}">
+                    <TextBox Text="{Binding ColumnsText, UpdateSourceTrigger=PropertyChanged}" Width="60" ToolTip="Columns" />
+                    <TextBlock Text=" columns x " VerticalAlignment="Center" />
+                    <TextBox Text="{Binding RowsText, UpdateSourceTrigger=PropertyChanged}" Width="60" ToolTip="Rows" />
+                    <TextBlock Text=" rows" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="Print scale (%) - 100 prints the exact card size" Style="{StaticResource FieldLabel}" />
+                <TextBox Text="{Binding ScaleText, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="Bleed (mm)" Style="{StaticResource FieldLabel}" />
+                <TextBox Text="{Binding BleedText, UpdateSourceTrigger=PropertyChanged}" />
+                <CheckBox Content="Crop marks" IsChecked="{Binding CropMarks}" Margin="0,8,0,0" />
+                <CheckBox Content="Registration marks" IsChecked="{Binding RegistrationMarks}" Margin="0,4,0,0" />
+
+                <TextBlock Text="Printer calibration" Style="{StaticResource SectionTitle}" Margin="0,12,0,0" />
+                <TextBlock Text="Front offset right (mm)" Style="{StaticResource FieldLabel}" />
+                <TextBox Text="{Binding FrontXText, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="Front offset down (mm)" Style="{StaticResource FieldLabel}" />
+                <TextBox Text="{Binding FrontYText, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="Back offset right (mm)" Style="{StaticResource FieldLabel}" />
+                <TextBox Text="{Binding BackXText, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="Back offset down (mm)" Style="{StaticResource FieldLabel}" />
+                <TextBox Text="{Binding BackYText, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Text="Front, back and quality" Style="{StaticResource SectionTitle}" Margin="0,12,0,0" />
+                <CheckBox Content="Print the back of each card on the next sheet" IsChecked="{Binding PrintBacks}" />
+                <ComboBox ItemsSource="{Binding DuplexChoices}" SelectedItem="{Binding SelectedDuplex}" DisplayMemberPath="Label" Margin="0,6,0,0" />
+                <TextBlock Text="Resolution (dpi)" Style="{StaticResource FieldLabel}" />
+                <ComboBox ItemsSource="{Binding Dpis}" SelectedItem="{Binding SelectedDpi}" />
+                <TextBlock Text="Copies of the whole job" Style="{StaticResource FieldLabel}" />
+                <TextBox Text="{Binding CopiesText, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel>
+                <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Warnings}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+            <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,8" Padding="8">
+                <Image Source="{Binding PreviewImage}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+            </Border>
+            <StackPanel Grid.Row="2">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button Content="Previous sheet" Command="{Binding PreviousPageCommand}" Style="{StaticResource SecondaryButton}" />
+                    <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" Margin="12,0" />
+                    <Button Content="Next sheet" Command="{Binding NextPageCommand}" Style="{StaticResource SecondaryButton}" />
+                </StackPanel>
+                <ProgressBar Height="6" Margin="0,10,0,0" Minimum="0" Maximum="{Binding ProgressMax}" Value="{Binding ProgressValue}"
+                             Visibility="{Binding IsWorking, Converter={StaticResource BoolToVis}}" />
+                <TextBlock Text="{Binding ProgressText}" Style="{StaticResource Muted}" />
+                <ctl:StatusStrip />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                    <Button Content="Cancel PDF export" Command="{Binding CancelWorkCommand}" Style="{StaticResource SecondaryButton}"
+                            Visibility="{Binding IsWorking, Converter={StaticResource BoolToVis}}" Margin="0,0,8,0" />
+                    <Button Content="Save sheets as PDF..." Command="{Binding SavePdfCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" />
+                    <Button Content="Print" Command="{Binding PrintCommand}" Margin="0,0,8,0" />
+                    <Button Content="Close" Click="OnCloseClick" Style="{StaticResource SecondaryButton}" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

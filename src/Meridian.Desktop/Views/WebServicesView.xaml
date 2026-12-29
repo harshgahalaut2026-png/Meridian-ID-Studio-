@@ -1,0 +1,41 @@
+<UserControl x:Class="Meridian.Desktop.Views.WebServicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctl="clr-namespace:Meridian.Desktop.Views.Controls">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Web services" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,16">
+                <Run Text="Base URL: " /><Run Text="{Binding BaseUrl, Mode=OneWay}" />
+            </TextBlock>
+            <TextBlock Text="Method and path (relative to the base URL)" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="130" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ComboBox ItemsSource="{Binding Methods}" SelectedItem="{Binding SelectedMethod}" />
+                <TextBox Grid.Column="1" Margin="10,0" Text="{Binding RelativeUrl, UpdateSourceTrigger=PropertyChanged}" ToolTip="Path relative to the base URL, e.g. /items?page=1" AutomationProperties.Name="Request path" />
+                <Button Grid.Column="2" Content="Send" Command="{Binding SendCommand}" />
+            </Grid>
+            <TextBlock Text="Request body (JSON, optional)" Style="{StaticResource FieldLabel}" />
+            <TextBox Text="{Binding Body, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="110"
+                     FontFamily="Consolas" VerticalScrollBarVisibility="Auto" />
+            <ctl:StatusStrip />
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding ResponseStatus}" FontWeight="SemiBold" Margin="0,0,0,8" />
+                <TextBox DockPanel.Dock="Bottom" Text="{Binding ResponseHeaders, Mode=OneWay}" IsReadOnly="True" Height="90"
+                         FontFamily="Consolas" FontSize="12" VerticalScrollBarVisibility="Auto" />
+                <TextBlock DockPanel.Dock="Bottom" Text="Response headers" Style="{StaticResource FieldLabel}" />
+                <TextBox Text="{Binding ResponseBody, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

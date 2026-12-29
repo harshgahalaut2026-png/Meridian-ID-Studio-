@@ -1,0 +1,271 @@
+<UserControl x:Class="Meridian.Desktop.Views.BulkGenerationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="Btn" TargetType="Button" BasedOn="{StaticResource CompactButton}">
+            <Setter Property="Margin" Value="0,0,6,6" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource FieldLabel}">
+            <Setter Property="Margin" Value="0,8,0,3" />
+        </Style>
+        <Style x:Key="PrimaryBtn" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,12">
+            <TextBlock Text="Work through the steps on the left and check each card in the preview." Style="{StaticResource Muted}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="560" MinWidth="400" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="*" MinWidth="300" />
+            </Grid.ColumnDefinitions>
+
+            <DockPanel IsEnabled="{Binding IsIdle}">
+<DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,10,0,0"><Button Content="Back" Command="{Binding PreviousStepCommand}" Style="{StaticResource Btn}" HorizontalAlignment="Left" /><Button Content="Next step" Command="{Binding NextStepCommand}" Style="{StaticResource PrimaryBtn}" DockPanel.Dock="Right" /></DockPanel>
+<TabControl TabStripPlacement="Left" SelectedIndex="{Binding StepIndex}">
+<TabControl.ItemContainerStyle><Style TargetType="TabItem"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+<Border x:Name="Row" Padding="10,7" BorderThickness="3,0,0,0" BorderBrush="Transparent" Background="Transparent"><ContentPresenter ContentSource="Header" TextElement.Foreground="{DynamicResource TextPrimaryBrush}" /></Border>
+<ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource SurfaceAltBrush}" /><Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></Setter.Value></Setter></Style></TabControl.ItemContainerStyle>
+<TabItem Header="1. Template selection"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12,0">
+                            <WrapPanel>
+                                <Button Content="Import front..." Command="{Binding ImportFrontCommand}" Style="{StaticResource Btn}" />
+                                <Button Content="Import back..." Command="{Binding ImportBackCommand}" Style="{StaticResource Btn}" />
+                                <Button Content="Place fields in designer" Command="{Binding OpenDesignerCommand}" Style="{StaticResource Btn}"
+                                        ToolTip="Add text, photo, QR and barcode objects and set their bound field, then come back here" />
+                            </WrapPanel>
+                            <TextBlock Text="PDF page to import" Style="{StaticResource Label}" />
+                            <TextBox Text="{Binding PdfPageText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel></ScrollViewer></TabItem>
+<TabItem Header="2. Data import"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12,0"><TextBlock Text="Spreadsheet" Style="{StaticResource Label}" />
+                            <Button Content="Import Excel / CSV..." Command="{Binding ImportDataCommand}" Style="{StaticResource Btn}" HorizontalAlignment="Left" />
+                            <TextBlock Text="{Binding DataText}" Style="{StaticResource Muted}" TextWrapping="Wrap" />
+                            <ComboBox ItemsSource="{Binding Worksheets}" SelectedItem="{Binding SelectedWorksheet}" DisplayMemberPath="Name" />
+                            </StackPanel></ScrollViewer></TabItem>
+<TabItem Header="3. Field mapping"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12,0"><TextBlock Text="Field mapping" Style="{StaticResource Label}" />
+                            <Expander Header="Saved profiles (optional)" Margin="0,0,0,8"><WrapPanel Margin="0,0,0,6">
+                                <TextBlock Text="Saved profile" VerticalAlignment="Center" Margin="0,0,6,6" /><ComboBox Width="140" ItemsSource="{Binding ProfileNames}" SelectedItem="{Binding SelectedProfile}" Margin="0,0,6,6" />
+                                <Button Content="Apply profile" Command="{Binding ApplyProfileCommand}" Style="{StaticResource Btn}" />
+                                <TextBlock Text="New profile name" VerticalAlignment="Center" Margin="0,0,6,6" /><TextBox Width="140" Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,6" />
+                                <Button Content="Save as profile" Command="{Binding SaveProfileCommand}" Style="{StaticResource Btn}" />
+                            </WrapPanel></Expander>
+                            <TextBlock Text="{Binding MappingHint}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <ItemsControl ItemsSource="{Binding Columns}" Margin="0,0,0,8">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Margin="0,0,6,6" Command="{Binding DataContext.AddColumnCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                            <TextBlock><Run Text="+ " /><Run Text="{Binding Mode=OneWay}" /></TextBlock>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Content="Add all columns to card" Command="{Binding AddAllColumnsCommand}" HorizontalAlignment="Left" Margin="0,0,0,6" />
+                            <Button Content="Set position, font and colour in Designer" Command="{Binding OpenDesignerCommand}" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                            <ItemsControl ItemsSource="{Binding Mappings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock Text="{Binding Field}" Width="110" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <StackPanel><ComboBox ItemsSource="{Binding Columns}" SelectedItem="{Binding Column}" /><TextBlock Text="{Binding Sample}" Style="{StaticResource Muted}" TextWrapping="Wrap" /></StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel></ScrollViewer></TabItem>
+<TabItem Header="4. Field configuration"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12,0"><TextBlock Text="Set fonts, sizes and field positions in the designer. Correct individual values here." TextWrapping="Wrap" Margin="0,0,0,8" /><Button Content="Open designer" Command="{Binding OpenDesignerCommand}" Style="{StaticResource Btn}" HorizontalAlignment="Left" /><Expander Header="Correct the selected record" Margin="0,8,0,0">
+                            <DockPanel Height="260">
+                                <WrapPanel DockPanel.Dock="Bottom">
+                                    <Button Content="Save correction" Command="{Binding SaveCorrectionsCommand}" Style="{StaticResource Btn}" />
+                                    <Button Content="Restore original" Command="{Binding RevertCorrectionsCommand}" Style="{StaticResource Btn}" />
+                                    <Button Content="Replace photo..." Command="{Binding ChooseReplacementPhotoCommand}" Style="{StaticResource Btn}" />
+                                </WrapPanel>
+                                <ListBox ItemsSource="{Binding Edits}" SelectedItem="{Binding SelectedEdit}" HorizontalContentAlignment="Stretch">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel>
+                                                <TextBlock Text="{Binding Column}" Width="100" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" />
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </Expander></StackPanel></ScrollViewer></TabItem>
+<TabItem Header="5. Photo matching"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12,0"><TextBlock Text="Photo folder" Style="{StaticResource Label}" />
+                            <TextBlock Text="{Binding PhotoFolderText}" Style="{StaticResource Muted}" TextWrapping="Wrap" />
+                            <Button Content="Change folder..." Command="{Binding ChoosePhotoFolderCommand}" Style="{StaticResource Btn}" HorizontalAlignment="Left" />
+                            <CheckBox Content="Allow full (absolute) photo paths" IsChecked="{Binding AllowAbsolutePaths}"
+                                      ToolTip="Only turn on for spreadsheets you trust" />
+                            <TextBlock Text="Identifier column (matches the photo file name)" Style="{StaticResource Label}" /><ComboBox ItemsSource="{Binding Columns}" SelectedItem="{Binding IdentifierColumn}" /><TextBlock Text="Photo column to fill" Style="{StaticResource Label}" /><ComboBox ItemsSource="{Binding Columns}" SelectedItem="{Binding PhotoColumn}" /><CheckBox Content="Include subfolders" IsChecked="{Binding IncludeSubfolders}" Margin="0,8,0,0" /><CheckBox Content="Only replace missing photos" IsChecked="{Binding OnlyMissingPhotos}" Margin="0,8" /><Button Content="Choose folder and match" Command="{Binding MatchPhotosCommand}" Style="{StaticResource Btn}" HorizontalAlignment="Left" /><TextBlock Text="{Binding PhotoSummary}" TextWrapping="Wrap" Margin="0,0,0,8" /><Button Content="Cancel scan" Command="{Binding CancelScanCommand}" Style="{StaticResource Btn}" HorizontalAlignment="Left" Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}" /><ListBox ItemsSource="{Binding PhotoRows}" Height="320" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True">
+<ListBox.ItemTemplate><DataTemplate><DockPanel Margin="0,2">
+<Image DockPanel.Dock="Left" Source="{Binding Thumbnail}" Width="48" Height="60" Margin="0,0,8,0" />
+<TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+</DockPanel></DataTemplate></ListBox.ItemTemplate></ListBox><Button Content="Apply matched photos" Command="{Binding ApplyPhotosCommand}" Style="{StaticResource Btn}" HorizontalAlignment="Left" /></StackPanel></ScrollViewer></TabItem>
+<TabItem Header="6. Validation"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12,0"><TextBlock Text="Check the data, photos and text fit. Problems are listed at the bottom of this page." TextWrapping="Wrap" Margin="0,0,0,8" /><Button Content="Validate records" Command="{Binding ValidateRecordsCommand}" Style="{StaticResource Btn}" HorizontalAlignment="Left" /></StackPanel></ScrollViewer></TabItem>
+<TabItem Header="7. Record preview">
+                    <DockPanel Margin="10">
+                        <WrapPanel DockPanel.Dock="Top">
+                            <Button Content="Select all" Command="{Binding SelectAllRecordsCommand}" Style="{StaticResource Btn}" />
+                            <Button Content="Select none" Command="{Binding SelectNoRecordsCommand}" Style="{StaticResource Btn}" />
+                            <Button Content="Validate" Command="{Binding ValidateRecordsCommand}" Style="{StaticResource Btn}" />
+                        </WrapPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <TextBlock Text="Filter" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                        
+                        <ListBox ItemsSource="{Binding Records}" SelectedItem="{Binding SelectedRow}"
+                                 VirtualizingPanel.IsVirtualizing="True">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox IsChecked="{Binding IsSelected}" Margin="0,0,8,0" />
+                                        <TextBlock Text="{Binding State}" Margin="0,0,8,0" Foreground="{DynamicResource DangerBrush}" />
+                                        <TextBlock Text="{Binding Label}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </TabItem>
+<TabItem Header="8. Output configuration"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12,0">
+                            <TextBlock Text="Individual cards" Style="{StaticResource SectionTitle}" />
+                            <WrapPanel>
+                                <CheckBox Content="PNG" IsChecked="{Binding Png}" Margin="0,0,12,0" />
+                                <CheckBox Content="JPG" IsChecked="{Binding Jpeg}" Margin="0,0,12,0" />
+                                <CheckBox Content="PDF each" IsChecked="{Binding PdfPerCard}" Margin="0,0,12,0" />
+                                <CheckBox Content="One combined PDF" IsChecked="{Binding CombinedPdf}" />
+                            </WrapPanel>
+                            <TextBlock Text="File name columns" Style="{StaticResource Label}" />
+                            <ComboBox ItemsSource="{Binding Columns}" SelectedItem="{Binding NameColumn1}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding Columns}" SelectedItem="{Binding NameColumn2}" />
+                            <TextBlock Text="Sides" Style="{StaticResource Label}" />
+                            <ComboBox ItemsSource="{Binding SideChoices}" SelectedItem="{Binding Sides}" />
+                            <TextBlock Text="Resolution (dpi)" Style="{StaticResource Label}" />
+                            <ComboBox ItemsSource="{Binding Dpis}" SelectedItem="{Binding Dpi}" />
+
+                            
+                            <TextBlock Text="Output folder" Style="{StaticResource Label}" />
+                            <TextBox Text="{Binding OutputFolder, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button Content="Select output folder..." Command="{Binding ChooseOutputFolderCommand}" Style="{StaticResource Btn}" HorizontalAlignment="Left" Margin="0,6,0,0" />
+                            <TextBlock Text="Sub-folder names: cards, sheets, PDF, report" Style="{StaticResource Label}" />
+                            <TextBox Text="{Binding IndividualFolderName}" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding SheetFolderName}" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding PdfFolderName}" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding ReportFolderName}" />
+                            </StackPanel></ScrollViewer></TabItem>
+<TabItem Header="9. Print layout"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12,0"><TextBlock Text="Printable sheets" Style="{StaticResource SectionTitle}" Margin="0,16,0,6" />
+                            <CheckBox Content="Create printable sheet PDF" IsChecked="{Binding PrintSheet}" />
+                            <TextBlock Text="Cards per page" Style="{StaticResource Label}" />
+                            <ComboBox ItemsSource="{Binding Layouts}" SelectedItem="{Binding CardsPerPage}" />
+                            <CheckBox Content="Custom columns and rows" IsChecked="{Binding CustomGrid}" Margin="0,8,0,4" />
+                            <WrapPanel IsEnabled="{Binding CustomGrid}">
+                                <TextBox Width="60" Text="{Binding ColumnsText, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text=" x " VerticalAlignment="Center" />
+                                <TextBox Width="60" Text="{Binding RowsText, UpdateSourceTrigger=PropertyChanged}" />
+                            </WrapPanel>
+                            <TextBlock Text="Orientation" Style="{StaticResource Label}" />
+                            <ComboBox ItemsSource="{Binding Orientations}" SelectedItem="{Binding Orientation}" />
+                            <CheckBox Content="Custom paper size (mm), otherwise A4" IsChecked="{Binding CustomPaper}" Margin="0,8,0,4" />
+                            <WrapPanel IsEnabled="{Binding CustomPaper}">
+                                <TextBox Width="70" Text="{Binding PaperWidthText}" />
+                                <TextBlock Text=" x " VerticalAlignment="Center" />
+                                <TextBox Width="70" Text="{Binding PaperHeightText}" />
+                            </WrapPanel>
+                            <TextBlock Text="Margin (mm)" Style="{StaticResource Label}" />
+                            <TextBox Text="{Binding MarginText}" />
+                            <TextBlock Text="Spacing (mm)" Style="{StaticResource Label}" />
+                            <TextBox Text="{Binding SpacingText}" />
+                            <CheckBox Content="Cut marks" IsChecked="{Binding CropMarks}" Margin="0,8,0,0" />
+                            <CheckBox Content="Fronts and backs in separate PDFs" IsChecked="{Binding SeparateSheetSides}" Margin="0,6,0,0" />
+                        </StackPanel></ScrollViewer></TabItem>
+<TabItem Header="10. Confirmation"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12,0"><TextBlock Text="Review before generating" Style="{StaticResource Label}" /><TextBlock Text="{Binding ConfirmationText}" TextWrapping="Wrap" Margin="0,0,0,8" /></StackPanel></ScrollViewer></TabItem>
+<TabItem Header="11. Generation"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12,0"><TextBlock Text="A final check and confirmation appear before files are written. Progress and Cancel are shown below." TextWrapping="Wrap" Margin="0,0,0,8" /><Button Content="Generate ID cards" Command="{Binding GenerateCommand}" Style="{StaticResource PrimaryBtn}" HorizontalAlignment="Left" /><TextBlock Text="{Binding ProgressText}" TextWrapping="Wrap" Margin="0,0,0,8" /></StackPanel></ScrollViewer></TabItem>
+<TabItem Header="12. Results"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12,0"><UniformGrid Columns="2">
+<Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,8,8"><StackPanel><TextBlock Text="Total records" Style="{StaticResource Muted}" TextWrapping="Wrap" /><TextBlock Text="{Binding TotalRecords, StringFormat=N0}" FontSize="22" FontWeight="SemiBold" /></StackPanel></Border>
+<Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,8,8"><StackPanel><TextBlock Text="Successful cards" Style="{StaticResource Muted}" TextWrapping="Wrap" /><TextBlock Text="{Binding SuccessCount, StringFormat=N0}" FontSize="22" FontWeight="SemiBold" /></StackPanel></Border>
+<Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,8,8"><StackPanel><TextBlock Text="Failed or left out" Style="{StaticResource Muted}" TextWrapping="Wrap" /><TextBlock Text="{Binding FailedCount, StringFormat=N0}" FontSize="22" FontWeight="SemiBold" /></StackPanel></Border>
+<Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,8,8"><StackPanel><TextBlock Text="Not processed" Style="{StaticResource Muted}" TextWrapping="Wrap" /><TextBlock Text="{Binding NotProcessedCount, StringFormat=N0}" FontSize="22" FontWeight="SemiBold" /></StackPanel></Border>
+<Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,8,8"><StackPanel><TextBlock Text="Individual files" Style="{StaticResource Muted}" TextWrapping="Wrap" /><TextBlock Text="{Binding FileCount, StringFormat=N0}" FontSize="22" FontWeight="SemiBold" /></StackPanel></Border>
+<Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,8,8"><StackPanel><TextBlock Text="Printable pages" Style="{StaticResource Muted}" TextWrapping="Wrap" /><TextBlock Text="{Binding PageCount, StringFormat=N0}" FontSize="22" FontWeight="SemiBold" /></StackPanel></Border>
+</UniformGrid><TextBlock Text="Output folder" Style="{StaticResource Label}" /><TextBlock Text="{Binding OutputFolder}" TextWrapping="Wrap" Margin="0,0,0,8" /><TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" Margin="0,0,0,8" /><TextBlock Text="Files created by this run" Style="{StaticResource Label}" /><ListBox ItemsSource="{Binding CreatedFiles}" Height="260" SelectedItem="{Binding SelectedFile}" DisplayMemberPath="Text" /><WrapPanel><Button Content="Open selected file" Command="{Binding OpenSelectedFileCommand}" Style="{StaticResource Btn}" HorizontalAlignment="Left" /><Button Content="Open output folder" Command="{Binding OpenOutputFolderCommand}" Style="{StaticResource Btn}" HorizontalAlignment="Left" /><Button Content="Open individual cards" Command="{Binding OpenIndividualCardsCommand}" Style="{StaticResource Btn}" /><Button Content="Open sheet PDF" Command="{Binding OpenSheetPdfCommand}" Style="{StaticResource Btn}" HorizontalAlignment="Left" /><Button Content="Open error report" Command="{Binding OpenReportCommand}" Style="{StaticResource Btn}" HorizontalAlignment="Left" /></WrapPanel></StackPanel></ScrollViewer></TabItem>
+</TabControl>
+</DockPanel>
+
+<GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" Background="Transparent" />
+
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="12">
+                <TabControl SelectedIndex="{Binding PreviewTab}">
+                    <TabItem Header="Card preview">
+                        <DockPanel>
+                            <WrapPanel DockPanel.Dock="Top" Margin="6">
+                                <Button Content="Previous" Command="{Binding PreviousRecordCommand}" Style="{StaticResource Btn}" />
+                                <Button Content="Next" Command="{Binding NextRecordCommand}" Style="{StaticResource Btn}" />
+                                <Button Content="Zoom -" Command="{Binding ZoomOutCommand}" Style="{StaticResource Btn}" />
+                                <Button Content="Zoom +" Command="{Binding ZoomInCommand}" Style="{StaticResource Btn}" />
+                                <Button Content="Refresh" Command="{Binding RefreshPreviewCommand}" Style="{StaticResource Btn}" />
+                            </WrapPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding PreviewLabel}" Style="{StaticResource SectionTitle}" Margin="6" />
+                            <TextBlock DockPanel.Dock="Bottom" Text="{Binding PreviewIssues}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <StackPanel.LayoutTransform>
+                                        <ScaleTransform ScaleX="{Binding Zoom}" ScaleY="{Binding Zoom}" />
+                                    </StackPanel.LayoutTransform>
+                                    <TextBlock Text="Front" Style="{StaticResource Muted}" />
+                                    <Image Source="{Binding FrontPreview}" Width="340" />
+                                    <TextBlock Text="Back" Style="{StaticResource Muted}" Margin="0,12,0,0" />
+                                    <Image Source="{Binding BackPreview}" Width="340" />
+                                </StackPanel>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem Header="Print sheet preview">
+                        <DockPanel>
+                            <WrapPanel DockPanel.Dock="Top" Margin="6">
+                                <Button Content="Previous page" Command="{Binding PreviousSheetCommand}" Style="{StaticResource Btn}" />
+                                <Button Content="Next page" Command="{Binding NextSheetCommand}" Style="{StaticResource Btn}" />
+                                <Button Content="Refresh" Command="{Binding RefreshPreviewCommand}" Style="{StaticResource Btn}" />
+                            </WrapPanel>
+                            <TextBlock DockPanel.Dock="Bottom" Text="{Binding SheetSummary}" TextWrapping="Wrap" Style="{StaticResource Muted}" />
+                            <Border Margin="8" Background="{DynamicResource SurfaceAltBrush}" Padding="8">
+                                <Image Source="{Binding SheetPreview}" Stretch="Uniform" />
+                            </Border>
+                        </DockPanel>
+                    </TabItem>
+                </TabControl>
+            </Border>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Margin="0,10,0,0">
+            <DockPanel Visibility="{Binding IsGenerating, Converter={StaticResource BoolToVis}}">
+                <Button DockPanel.Dock="Right" Content="Cancel" Command="{Binding CancelCommand}" Style="{StaticResource Btn}" />
+                <ProgressBar Height="10" Maximum="{Binding ProgressMax}" Value="{Binding ProgressValue, Mode=OneWay}" />
+            </DockPanel>
+            <TextBlock Text="{Binding ProgressText}" Style="{StaticResource Muted}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Muted}" />
+            <Border Background="{DynamicResource DangerSoftBrush}" CornerRadius="6" Padding="10,7" Margin="0,4">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ErrorMessage}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                            <DataTrigger Binding="{Binding ErrorMessage}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+            </Border>
+            <ListBox ItemsSource="{Binding Messages}" MaxHeight="90" />
+        </StackPanel>
+    </Grid>
+</UserControl>

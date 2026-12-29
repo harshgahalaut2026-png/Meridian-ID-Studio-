@@ -1,0 +1,465 @@
+<UserControl x:Class="Meridian.Desktop.Views.DesignerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:Meridian.Desktop.Views.Controls">
+    <UserControl.Resources>
+        <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource CompactButton}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+        </Style>
+        <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Padding" Value="5,3" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style x:Key="GroupLabel" TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="8,5" Margin="0,1">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ================= toolbar ================= -->
+        <Border Style="{StaticResource Card}" Padding="14,10,14,4" Margin="0,0,0,12">
+            <ScrollViewer MaxHeight="190" VerticalScrollBarVisibility="Auto">
+<WrapPanel>
+                <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="0,0,6,0" Margin="0,0,12,6">
+<StackPanel>
+                    <TextBlock Text="{Binding ProjectTitle}" Style="{StaticResource GroupLabel}" FontWeight="SemiBold"
+                               ToolTip="{Binding ProjectPath}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="New" Command="{Binding NewProjectCommand}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+N" />
+                        <Button Content="Open..." Command="{Binding OpenProjectCommand}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+O" />
+                        <Button Content="Save" Command="{Binding SaveCommand}" Style="{StaticResource ToolButton}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource OnAccentBrush}" ToolTip="Ctrl+S" />
+                        <Button Content="Save as..." Command="{Binding SaveAsCommand}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Shift+S" />
+                        <ComboBox ItemsSource="{Binding RecentProjects}" SelectedItem="{Binding SelectedRecent}" DisplayMemberPath="Name"
+                                  IsEnabled="{Binding HasRecent}" Width="140" Padding="8,4" Margin="0,0,0,6" ToolTip="Recent projects" />
+                    </StackPanel>
+</StackPanel>
+</Border>
+
+                <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="0,0,6,0" Margin="0,0,12,6">
+<StackPanel>
+                    <TextBlock Text="Side" Style="{StaticResource GroupLabel}" />
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Content="Front" IsChecked="{Binding IsFrontActive}" GroupName="Side" />
+                        <RadioButton Content="Back" IsChecked="{Binding IsBackActive}" GroupName="Side" />
+                        <Button Content="Copy to other side" Command="{Binding CopyToOtherSideCommand}" Style="{StaticResource ToolButton}" Margin="6,0,0,6" />
+                    </StackPanel>
+</StackPanel>
+</Border>
+
+                <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="0,0,6,0" Margin="0,0,12,6">
+<StackPanel>
+                    <TextBlock Text="Card size" Style="{StaticResource GroupLabel}" />
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" DisplayMemberPath="Name"
+                                  Width="260" Margin="0,0,8,6" Padding="8,4" />
+                        <CheckBox Content="Portrait" IsChecked="{Binding IsPortrait}" Margin="0,4,12,0" />
+                        <TextBox Text="{Binding CustomWidth, StringFormat=N2}" Width="64" Padding="6,4" Margin="0,0,4,6" ToolTip="{Binding SizeUnitHint}" />
+                        <TextBlock Text="x" Style="{StaticResource Muted}" VerticalAlignment="Top" Margin="0,5,4,0" />
+                        <TextBox Text="{Binding CustomHeight, StringFormat=N2}" Width="64" Padding="6,4" Margin="0,0,4,6" ToolTip="{Binding SizeUnitHint}" />
+                        <ComboBox ItemsSource="{Binding SizeUnits}" SelectedItem="{Binding SizeUnit}" Width="62" Padding="6,4" Margin="0,0,4,6" ToolTip="Unit of the width and height: millimetres, inches or pixels" />
+                        <ComboBox ItemsSource="{Binding PixelDpis}" SelectedItem="{Binding SizePixelDpi}" Width="56" Padding="6,4" Margin="0,0,4,6"
+                                  Visibility="{Binding IsPixelUnit, Converter={StaticResource BoolToVis}}" ToolTip="Pixels per inch used to turn pixels into a physical size" />
+                        <Button Content="Set size" Command="{Binding ApplyCustomSizeCommand}" Style="{StaticResource ToolButton}" />
+                    </StackPanel>
+</StackPanel>
+</Border>
+
+                <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="0,0,6,0" Margin="0,0,12,6">
+<StackPanel>
+                    <TextBlock Text="Add (list = data field)" Style="{StaticResource GroupLabel}" />
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox Width="150" ItemsSource="{Binding AvailableColumns}" SelectedItem="{Binding AddFieldChoice}" ToolTip="Add a data field to the card" AutomationProperties.Name="Add data field" />
+                        <Button Content="Text" Command="{Binding AddTextCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="Image" Command="{Binding AddImageCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="Background" Command="{Binding ImportBackgroundCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="Rectangle" Command="{Binding AddRectangleCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="Ellipse" Command="{Binding AddEllipseCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="Line" Command="{Binding AddLineCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="Barcode" Command="{Binding AddBarcodeCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="QR code" Command="{Binding AddQrCommand}" Style="{StaticResource ToolButton}" />
+                    </StackPanel>
+</StackPanel>
+</Border>
+
+                <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="0,0,6,0" Margin="0,0,12,6">
+<StackPanel>
+                    <TextBlock Text="Edit" Style="{StaticResource GroupLabel}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Undo" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Z" />
+                        <Button Content="Redo" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Y" />
+                        <Button Content="Copy" Command="{Binding CopyCommand}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+C" />
+                        <Button Content="Paste" Command="{Binding PasteCommand}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+V" />
+                        <Button Content="Duplicate" Command="{Binding DuplicateCommand}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+D" />
+                        <Button Content="Delete" Foreground="{DynamicResource DangerBrush}" Command="{Binding DeleteSelectedCommand}" Style="{StaticResource ToolButton}" ToolTip="Delete" />
+                    </StackPanel>
+</StackPanel>
+</Border>
+
+                <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="0,0,6,0" Margin="0,0,12,6">
+<StackPanel>
+                    <TextBlock Text="Arrange" Style="{StaticResource GroupLabel}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Group" Command="{Binding GroupCommand}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+G" />
+                        <Button Content="Ungroup" Command="{Binding UngroupCommand}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Shift+G" />
+                        <Button Content="Lock" Command="{Binding LockSelectedCommand}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+L" />
+                        <Button Content="Unlock" Command="{Binding UnlockSelectedCommand}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Shift+L" />
+                        <Button Content="Forward" Command="{Binding BringForwardCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="Backward" Command="{Binding SendBackwardCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="To front" Command="{Binding BringToFrontCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="To back" Command="{Binding SendToBackCommand}" Style="{StaticResource ToolButton}" />
+                    </StackPanel>
+</StackPanel>
+</Border>
+
+                <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="0,0,6,0" Margin="0,0,12,6">
+<StackPanel>
+                    <TextBlock Text="Align / distribute" Style="{StaticResource GroupLabel}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Left" Command="{Binding AlignLeftCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="Center" Command="{Binding AlignCenterCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="Right" Command="{Binding AlignRightCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="Top" Command="{Binding AlignTopCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="Middle" Command="{Binding AlignMiddleCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="Bottom" Command="{Binding AlignBottomCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="Space H" Command="{Binding DistributeHorizontallyCommand}" Style="{StaticResource ToolButton}" />
+                        <Button Content="Space V" Command="{Binding DistributeVerticallyCommand}" Style="{StaticResource ToolButton}" />
+                    </StackPanel>
+</StackPanel>
+</Border>
+
+                <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="0,0,6,0" Margin="0,0,12,6">
+<StackPanel>
+                    <TextBlock Text="View" Style="{StaticResource GroupLabel}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Zoom out" Command="{Binding ZoomOutCommand}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Minus or Ctrl+mouse wheel" />
+                        <TextBlock Text="{Binding ZoomText}" VerticalAlignment="Top" Margin="0,6,10,0" MinWidth="42" TextAlignment="Center" />
+                        <Button Content="Zoom in" Command="{Binding ZoomInCommand}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Plus" />
+                        <Button Content="Fit" Command="{Binding FitToScreenCommand}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+0" />
+                        <Button Content="100%" Command="{Binding ZoomResetCommand}" Style="{StaticResource ToolButton}" />
+                        <CheckBox Content="Grid" IsChecked="{Binding ShowGrid}" Margin="8,5,0,0" />
+                        <CheckBox Content="Rulers" IsChecked="{Binding ShowRulers}" Margin="12,5,0,0" ToolTip="Show millimetre rulers along the card" />
+                        <CheckBox Content="Snap" IsChecked="{Binding SnapEnabled}" Margin="12,5,0,0" ToolTip="Snap to card edges, other objects and the grid (hold Alt to disable temporarily)" />
+                    </StackPanel>
+</StackPanel>
+</Border>
+
+                <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="0,0,6,0" Margin="0,0,12,6">
+<StackPanel>
+                    <TextBlock Text="Data" Style="{StaticResource GroupLabel}" />
+                    <StackPanel Orientation="Horizontal">
+                        <CheckBox Content="Show record" IsChecked="{Binding PreviewWithData}" IsEnabled="{Binding HasData}" Margin="0,5,8,0"
+                                  ToolTip="Fill the design with the values of a record from the Card data page. The design itself is not changed." />
+                        <Button Content="Previous" Command="{Binding PreviewPreviousRecordCommand}" IsEnabled="{Binding HasData}" Style="{StaticResource ToolButton}" ToolTip="Previous record" />
+                        <TextBlock Text="{Binding DataRecordText}" VerticalAlignment="Top" Margin="0,6,10,0" MinWidth="56" TextAlignment="Center" />
+                        <Button Content="Next" Command="{Binding PreviewNextRecordCommand}" IsEnabled="{Binding HasData}" Style="{StaticResource ToolButton}" ToolTip="Next record" />
+                    </StackPanel>
+</StackPanel>
+</Border>
+
+                <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0" Padding="0,0,6,0" Margin="0,0,12,6">
+<StackPanel>
+                    <TextBlock Text="Templates" Style="{StaticResource GroupLabel}" />
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox ItemsSource="{Binding TemplateNames}" SelectedItem="{Binding SelectedTemplate}" Width="150" Padding="8,4" Margin="0,0,6,6"
+                                  ToolTip="Saved reusable designs" />
+                        <Button Content="Apply" Command="{Binding ApplyTemplateCommand}" Style="{StaticResource ToolButton}" ToolTip="Replace the current design with the chosen template" />
+                        <Button Content="Delete" Foreground="{DynamicResource DangerBrush}" Command="{Binding DeleteTemplateCommand}" Style="{StaticResource ToolButton}" />
+                        <TextBox Text="{Binding NewTemplateName, UpdateSourceTrigger=PropertyChanged}" Width="120" Padding="6,4" Margin="10,0,6,6" ToolTip="Name for the new template" />
+                        <Button Content="Save as template" Command="{Binding SaveTemplateCommand}" Style="{StaticResource ToolButton}" ToolTip="Save the current design (size, both sides, all objects) as a reusable template" />
+                    </StackPanel>
+</StackPanel>
+</Border>
+            </WrapPanel>
+</ScrollViewer>
+        </Border>
+
+        <!-- ================= workspace ================= -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" MinWidth="150" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="300" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="320" MinWidth="240" />
+            </Grid.ColumnDefinitions>
+
+            <!-- layers -->
+            <Border Style="{StaticResource Card}" Padding="10">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Layers (top first)" Style="{StaticResource SectionTitle}" />
+                    <ListBox ItemsSource="{Binding Layers}" SelectedItem="{Binding SelectedLayer, Mode=TwoWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="0" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Visible}" Value="False">
+                                                        <Setter Property="Opacity" Value="0.45" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Button Grid.Column="2" Content="Show/Hide" ToolTip="Show or hide this object" Style="{StaticResource IconButton}"
+                                            Command="{Binding DataContext.ToggleLayerVisibleCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                            CommandParameter="{Binding Id}" />
+                                    <Button Grid.Column="3" ToolTip="Lock / unlock" Style="{StaticResource IconButton}"
+                                            Command="{Binding DataContext.ToggleLayerLockCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                            CommandParameter="{Binding Id}">
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="Lock" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Locked}" Value="True">
+                                                            <Setter Property="Text" Value="Unlock" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" />
+
+            <!-- canvas -->
+            <Border Grid.Column="2" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="14" ClipToBounds="True">
+                <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                              SizeChanged="OnScrollerSizeChanged">
+                    <ctl:DesignCanvas x:Name="Designer" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                </ScrollViewer>
+            </Border>
+
+            <GridSplitter Grid.Column="3" Width="8" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" />
+
+            <!-- inspector -->
+            <Border Grid.Column="4" Style="{StaticResource Card}" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{Binding SelectionText}" FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap" />
+
+                        <!-- nothing selected: card settings -->
+                        <StackPanel Visibility="{Binding NothingSelected, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="Card (this side)" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="Background colour" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Width="30" Height="30" CornerRadius="6" Margin="8,0,0,0"
+                                        BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Background="{Binding BackgroundColor}" />
+                                <TextBox Text="{Binding BackgroundColor}" />
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,14,0,0"
+                                       Text="Click an object to edit it. Drag on empty space to select several. Middle mouse button pans; Ctrl + wheel zooms. Arrow keys nudge (Shift = 5 mm, Ctrl = 0.1 mm)." />
+                        </StackPanel>
+
+                        <TextBlock Visibility="{Binding IsMulti, Converter={StaticResource BoolToVis}}" Style="{StaticResource Muted}" TextWrapping="Wrap"
+                                   Text="Several objects are selected. Use the toolbar to align, distribute, group, lock or arrange them." />
+
+                        <!-- single object: geometry -->
+                        <StackPanel Visibility="{Binding IsSingle, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="Name" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding ObjectName}" />
+                            <Grid Margin="0,4,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="X (mm)" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding PosX, StringFormat=N2}" />
+                                    <TextBlock Text="Width (mm)" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding SizeW, StringFormat=N2}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Y (mm)" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding PosY, StringFormat=N2}" />
+                                    <TextBlock Text="Height (mm)" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding SizeH, StringFormat=N2}" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="Rotation (degrees)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding Rotation, StringFormat=N1}" />
+                            <TextBlock Text="Opacity (%)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding OpacityPercent, StringFormat=N0}" ToolTip="100 = solid, 0 = invisible" />
+                        </StackPanel>
+
+                        <!-- text -->
+                        <StackPanel Visibility="{Binding IsText, Converter={StaticResource BoolToVis}}" Margin="0,14,0,0">
+                            <TextBlock Text="Text" Style="{StaticResource SectionTitle}" />
+                            <TextBox Text="{Binding TextValue}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" VerticalScrollBarVisibility="Auto" />
+                            <TextBlock Text="{}Type {{FieldName}} inside the text to insert a spreadsheet value." Style="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <TextBlock Text="Insert a field into the text" Style="{StaticResource FieldLabel}" />
+                            <ComboBox ItemsSource="{Binding AvailableColumns}" SelectedItem="{Binding InsertFieldChoice}" />
+                            <TextBlock Text="Or fill the whole object from one data field" Style="{StaticResource FieldLabel}" />
+                            <ComboBox IsEditable="True" ItemsSource="{Binding AvailableColumns}" Text="{Binding TextBoundField, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text="Show this when the field is empty" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding TextFallback, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text="Font" Style="{StaticResource FieldLabel}" />
+                            <ComboBox ItemsSource="{Binding FontFamilies}" SelectedItem="{Binding FontFamilyName}" MaxDropDownHeight="260" />
+                            <TextBlock Text="Size (pt)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding FontSizePt, StringFormat=N1}" />
+                            <WrapPanel Margin="0,10,0,0">
+                                <CheckBox Content="Bold" IsChecked="{Binding IsBold}" Margin="0,0,14,0" />
+                                <CheckBox Content="Italic" IsChecked="{Binding IsItalic}" Margin="0,0,14,0" />
+                                <CheckBox Content="Underline" IsChecked="{Binding IsUnderline}" />
+                                <CheckBox Content="Shrink text to fit" IsChecked="{Binding IsShrinkToFit}" Margin="14,0,0,0" />
+                            </WrapPanel>
+                            <TextBlock Text="Letter spacing (pt)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding LetterSpacing, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text="Line spacing (1 = normal)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding LineSpacing, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text="Box fill colour (blank = none)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding BoxFill, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text="Box border colour" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding BoxBorder, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text="Box border width (mm)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding BoxBorderWidth, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text="Box corner radius (mm)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding BoxRadius, UpdateSourceTrigger=LostFocus}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <CheckBox Content="Wrap" IsChecked="{Binding TextWrap}" Margin="0,0,14,0" />
+                                <CheckBox Content="Multiline" IsChecked="{Binding TextMultiline}" Margin="0,0,14,0" />
+                                <CheckBox Content="Rich text" IsChecked="{Binding TextRich}"
+                                          ToolTip="Format parts of the text with tags: &lt;b&gt;bold&lt;/b&gt;, &lt;i&gt;italic&lt;/i&gt;, &lt;u&gt;underline&lt;/u&gt;, &lt;color=#C00000&gt;colour&lt;/color&gt;, &lt;size=14&gt;size&lt;/size&gt;" />
+                            </StackPanel>
+                            <TextBlock Text="Horizontal alignment" Style="{StaticResource FieldLabel}" />
+                            <ComboBox ItemsSource="{Binding HAligns}" SelectedItem="{Binding TextHAlign}" />
+                            <TextBlock Text="Vertical alignment" Style="{StaticResource FieldLabel}" />
+                            <ComboBox ItemsSource="{Binding VAligns}" SelectedItem="{Binding TextVAlign}" />
+                            <TextBlock Text="Colour (#RRGGBB)" Style="{StaticResource FieldLabel}" />
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Width="30" Height="30" CornerRadius="6" Margin="8,0,0,0"
+                                        BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Background="{Binding TextColor}" />
+                                <TextBox Text="{Binding TextColor}" />
+                            </DockPanel>
+                        </StackPanel>
+
+                        <!-- shape -->
+                        <StackPanel Visibility="{Binding IsShape, Converter={StaticResource BoolToVis}}" Margin="0,14,0,0">
+                            <TextBlock Text="Shape" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="Type" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding ShapeTypes}" SelectedItem="{Binding ShapeType}" />
+                            <TextBlock Text="Fill colour (empty = none)" Style="{StaticResource FieldLabel}" />
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Width="30" Height="30" CornerRadius="6" Margin="8,0,0,0"
+                                        BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Background="{Binding FillColor}" />
+                                <TextBox Text="{Binding FillColor}" />
+                            </DockPanel>
+                            <TextBlock Text="Stroke colour" Style="{StaticResource FieldLabel}" />
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Width="30" Height="30" CornerRadius="6" Margin="8,0,0,0"
+                                        BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Background="{Binding StrokeColor}" />
+                                <TextBox Text="{Binding StrokeColor}" />
+                            </DockPanel>
+                            <TextBlock Text="Stroke width (mm)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding StrokeWidth, StringFormat=N2}" />
+                            <TextBlock Text="Corner radius (mm, rectangles)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding CornerRadius, StringFormat=N2}" />
+                        </StackPanel>
+
+                        <!-- barcode / QR -->
+                        <StackPanel Visibility="{Binding IsBarcode, Converter={StaticResource BoolToVis}}" Margin="0,14,0,0">
+                            <TextBlock Text="Barcode / QR" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="Type" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding Symbologies}" SelectedItem="{Binding BarcodeType}" />
+                            <TextBlock Text="Value" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding BarcodeContent}" />
+                            <TextBlock Text="Data field (replaces the value above)" Style="{StaticResource FieldLabel}" />
+                            <ComboBox IsEditable="True" ItemsSource="{Binding AvailableColumns}" Text="{Binding BarcodeBoundField, UpdateSourceTrigger=LostFocus}" />
+                            <CheckBox Content="Show value under linear barcodes" IsChecked="{Binding BarcodeShowText}" Margin="0,10,0,0" />
+                            <TextBlock Text="QR error correction" Style="{StaticResource FieldLabel}" />
+                            <ComboBox ItemsSource="{Binding ErrorCorrections}" SelectedItem="{Binding BarcodeEc}" />
+                            <TextBlock Text="Bar / module colour (#RRGGBB)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding BarcodeForeground, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text="Background colour (#RRGGBB, empty = transparent)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding BarcodeBackground, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text="{Binding BarcodeColorWarning}" Style="{StaticResource Muted}" TextWrapping="Wrap" Foreground="Firebrick" FontSize="11" />
+                        </StackPanel>
+
+                        <!-- image -->
+                        <StackPanel Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}" Margin="0,14,0,0">
+                            <TextBlock Text="Image" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{Binding ImagePath}" Style="{StaticResource Muted}" TextWrapping="Wrap" FontSize="12" />
+                            <Button Content="Choose image..." Command="{Binding ChooseImageCommand}" Style="{StaticResource ToolButton}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                            <TextBlock Text="Data field holding the image file name" Style="{StaticResource FieldLabel}" />
+                            <ComboBox IsEditable="True" ItemsSource="{Binding AvailableColumns}" Text="{Binding ImageBoundField, UpdateSourceTrigger=LostFocus}" />
+                            <CheckBox Content="Keep the chosen image when the field is empty" IsChecked="{Binding KeepImageWhenEmpty}" Margin="0,8,0,0" />
+                            <TextBlock Text="Fit" Style="{StaticResource FieldLabel}" Margin="0,4,0,4" />
+                            <ComboBox ItemsSource="{Binding ImageFits}" SelectedItem="{Binding ImageFitMode}" />
+                            <TextBlock Text="Border colour (empty = none)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding ImageBorderColor}" />
+                            <TextBlock Text="Border width (mm)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding ImageBorderWidth, StringFormat=N2}" />
+                            <TextBlock Text="Crop (fraction 0 - 0.9)" Style="{StaticResource FieldLabel}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" /><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding CropLeft, StringFormat=N2}" ToolTip="Left" Padding="6,6" />
+                                <TextBox Grid.Column="2" Text="{Binding CropTop, StringFormat=N2}" ToolTip="Top" Padding="6,6" />
+                                <TextBox Grid.Column="4" Text="{Binding CropRight, StringFormat=N2}" ToolTip="Right" Padding="6,6" />
+                                <TextBox Grid.Column="6" Text="{Binding CropBottom, StringFormat=N2}" ToolTip="Bottom" Padding="6,6" />
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- ================= status ================= -->
+        <StackPanel Grid.Row="2">
+            <TextBlock Text="{Binding OverflowText}" Style="{StaticResource Muted}" Margin="0,10,0,0" />
+            <ctl:StatusStrip />
+        </StackPanel>
+    </Grid>
+</UserControl>

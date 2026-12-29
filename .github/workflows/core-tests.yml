@@ -1,0 +1,68 @@
+name: Core and data tests (no WPF)
+
+# Builds and tests ONLY Meridian.Core, Meridian.Data and Meridian.Tests. It does not compile the WPF project, so you still get
+# test results while the Windows UI code has compile errors. Run it from Actions -> "Core and data tests (no WPF)" -> Run workflow.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-tests:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Prepare output folders
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path artifacts/logs, artifacts/test-results | Out-Null
+
+      - name: Restore (tests project only)
+        id: restore
+        shell: pwsh
+        run: |
+          dotnet restore tests/Meridian.Tests/Meridian.Tests.csproj "-bl:artifacts/logs/restore.binlog" "-flp:logfile=artifacts/logs/restore.log;verbosity=normal"
+          exit $LASTEXITCODE
+
+      - name: Build (Core, Data, Tests)
+        id: build
+        shell: pwsh
+        run: |
+          dotnet build tests/Meridian.Tests/Meridian.Tests.csproj -c Release --no-restore "-bl:artifacts/logs/build.binlog" "-flp:logfile=artifacts/logs/build.log;verbosity=normal" "-flp1:logfile=artifacts/logs/build-errors.log;errorsonly;verbosity=quiet"
+          exit $LASTEXITCODE
+
+      - name: Run unit tests
+        id: test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          dotnet test tests/Meridian.Tests/Meridian.Tests.csproj -c Release --no-build --logger "trx;LogFileName=test-results.trx" --logger "console;verbosity=normal" --results-directory artifacts/test-results 2>&1 | Tee-Object -FilePath artifacts/logs/test-console.log
+          exit $LASTEXITCODE
+
+      - name: Write result summary
+        if: always()
+        shell: pwsh
+        run: ./scripts/ci-summary.ps1 -RestoreOutcome "${{ steps.restore.outcome }}" -BuildOutcome "${{ steps.build.outcome }}" -TestOutcome "${{ steps.test.outcome }}"
+
+      - name: Upload logs and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-test-results
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
